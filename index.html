@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PixelPerfect — Image Studio</title>
+<style>
+  :root{--bg:#0b0d12;--panel:#131722;--panel2:#191f2c;--line:#293143;--muted:#929caf;--text:#f4f6fb;--accent:#9b8cff;--cyan:#69d9e8}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(ellipse at 15% 0%,#252044 0,transparent 36%),radial-gradient(ellipse at 90% 10%,#12313b 0,transparent 30%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+  header{height:76px;border-bottom:1px solid #ffffff12;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,5vw,72px);backdrop-filter:blur(14px);position:sticky;top:0;background:#0b0d12cc;z-index:3}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:-.4px;font-size:18px}
+  .logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--accent),var(--cyan));display:grid;place-items:center;color:#111;font-weight:900}
+  .brand small{display:block;font-size:10px;color:var(--muted);font-weight:600;letter-spacing:1.5px}
+  .pill{border:1px solid var(--line);border-radius:30px;padding:7px 12px;color:#c5cbd8;font-size:12px}
+  main{max-width:1180px;margin:0 auto;padding:48px 22px 70px}
+  .hero{text-align:center;margin-bottom:34px}
+  .eyebrow{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:2.2px;text-transform:uppercase}
+  .hero h1{font-size:clamp(32px,5vw,54px);letter-spacing:-2px;line-height:1.08;margin:12px 0}
+  .gradient{background:linear-gradient(90deg,#c4baff,#72e2ed);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:var(--muted);max-width:610px;margin:0 auto}
+  .workspace{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,.85fr);gap:18px;align-items:start}
+  .panel{background:linear-gradient(180deg,#171c28f2,#111620f2);border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 55px #0005;overflow:hidden}
+  .panel-head{padding:17px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .panel-head strong{font-size:14px}
+  .sub{color:var(--muted);font-size:12px}
+  .upload{margin:18px;border:1.5px dashed #59617b;border-radius:16px;min-height:220px;display:flex;align-items:center;justify-content:center;text-align:center;padding:25px;cursor:pointer;transition:.2s;background:linear-gradient(135deg,#9b8cff0a,#69d9e80a)}
+  .upload:hover,.upload.drag{border-color:var(--cyan);background:#69d9e810}
+  .upload input{display:none}
+  .upload-icon{width:52px;height:52px;border-radius:16px;background:#9b8cff1c;color:#c2b8ff;display:grid;place-items:center;font-size:25px;margin:0 auto 12px}
+  .upload h3{margin:0 0 5px;font-size:16px}
+  .upload p{margin:0;color:var(--muted);font-size:12px}
+  .upload button,.primary{border:0;border-radius:11px;background:linear-gradient(100deg,#a395ff,#68dce9);color:#10131b;font-weight:800;padding:11px 17px;cursor:pointer;margin-top:15px}
+  .preview{display:none;padding:18px}
+  .preview-top{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px;gap:8px}
+  .preview-actions{display:flex;gap:8px}
+  .preview-frame{min-height:260px;background:#090c12;border:1px solid var(--line);border-radius:14px;display:grid;place-items:center;overflow:hidden;padding:10px;position:relative}
+  .preview-frame canvas{max-width:100%;max-height:460px;object-fit:contain;border-radius:6px}
+  .badge{position:absolute;top:16px;left:16px;background:#0b0d12cc;border:1px solid var(--line);backdrop-filter:blur(6px);padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;color:var(--cyan);pointer-events:none}
+  .filemeta{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:10px}
+  .controls{padding:18px 20px}
+  .section-title{font-size:11px;color:#b7c0d2;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;margin:2px 0 13px}
+  .field{margin-bottom:17px}
+  .field label{display:flex;justify-content:space-between;font-size:12px;color:#cbd2df;margin-bottom:7px}
+  .field label span{color:var(--cyan);font-variant-numeric:tabular-nums}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  input[type=number],select{width:100%;background:#0d121b;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit;font-size:13px;outline:none}
+  input:focus,select:focus{border-color:var(--accent)}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .checkrow{display:flex;align-items:center;gap:9px;color:#cbd2df;font-size:12px;margin:10px 0}
+  .checkrow input{accent-color:var(--accent);width:15px;height:15px}
+  .preset-row{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  .preset{border:1px solid var(--line);background:#0e131d;color:#c8cede;border-radius:9px;padding:7px 11px;font-size:11px;cursor:pointer;transition:.15s}
+  .preset:hover{border-color:#59617b}
+  .preset.active{border-color:var(--accent);background:#9b8cff18;color:#ddd7ff}
+  .divider{height:1px;background:var(--line);margin:18px 0}
+  .primary{width:100%;margin:4px 0 0;padding:14px;font-size:14px}
+  .primary:disabled{opacity:.4;cursor:not-allowed}
+  .note{font-size:11px;color:var(--muted);margin-top:12px;text-align:center}
+  .status{color:var(--cyan);font-size:12px;min-height:18px;margin-top:9px;text-align:center}
+  .footer{text-align:center;color:#697386;font-size:11px;margin-top:28px}
+  @media(max-width:800px){main{padding-top:32px}.workspace{grid-template-columns:1fr}.hero{margin-bottom:25px}.upload{min-height:190px}header{height:66px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">P</div>
+    <div>pixelperfect<small>IMAGE STUDIO</small></div>
+  </div>
+  <div class="pill">✦ Private · Runs in your browser</div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="eyebrow">A smarter way to prepare images</div>
+    <h1>Make every pixel <span class="gradient">count.</span></h1>
+    <p>Resize with precision. Improve clarity with carefully tuned adjustments. Export crisp images without uploading them to a server.</p>
+  </section>
+
+  <div class="workspace">
+    <section class="panel">
+      <div class="panel-head">
+        <strong>01 / Live Preview</strong>
+        <span class="sub" id="imageState">No image selected</span>
+      </div>
+
+      <label class="upload" id="dropZone">
+        <input id="fileInput" type="file" accept="image/*">
+        <div>
+          <div class="upload-icon">↥</div>
+          <h3>Drop an image here</h3>
+          <p>or browse files · JPG, PNG, WebP</p>
+          <button type="button" id="browseBtn">Choose image</button>
+          <p style="margin-top:12px">Your original stays on your device</p>
+        </div>
+      </label>
+
+      <div class="preview" id="preview">
+        <div class="preview-top">
+          <strong style="font-size:13px">Canvas preview</strong>
+          <div class="preview-actions">
+            <button type="button" id="compareBtn" class="preset" title="Hold or click to toggle original">Hold: Original</button>
+            <button type="button" id="replaceBtn" class="preset">Replace image</button>
+          </div>
+        </div>
+        <div class="preview-frame">
+          <span class="badge" id="previewBadge">Enhanced</span>
+          <canvas id="previewCanvas"></canvas>
+        </div>
+        <div class="filemeta" id="fileMeta"></div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <div class="panel-head">
+        <strong>02 / Image settings</strong>
+        <span class="sub">Fine control</span>
+      </div>
+      <div class="controls">
+        <div class="section-title">Resize dimensions</div>
+        <div class="two">
+          <div class="field"><label>Width (px)</label><input id="width" type="number" min="1" max="12000" value="1920"></div>
+          <div class="field"><label>Height (px)</label><input id="height" type="number" min="1" max="12000" value="1080"></div>
+        </div>
+        <label class="checkrow"><input type="checkbox" id="lockRatio" checked> Keep original aspect ratio</label>
+        <div class="field">
+          <label>Quick size presets</label>
+          <div class="preset-row">
+            <button type="button" class="preset active" data-w="1920" data-h="1080">Full HD</button>
+            <button type="button" class="preset" data-w="2560" data-h="1440">2K QHD</button>
+            <button type="button" class="preset" data-w="3840" data-h="2160">4K UHD</button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="section-title">Smart enhancement</div>
+        <label class="checkrow"><input type="checkbox" id="auto" checked> Auto-tune image (balanced)</label>
+        <div class="field"><label>Brightness <span id="brightnessVal">100%</span></label><input id="brightness" type="range" min="70" max="130" value="100"></div>
+        <div class="field"><label>Contrast <span id="contrastVal">108%</span></label><input id="contrast" type="range" min="70" max="140" value="108"></div>
+        <div class="field"><label>Saturation <span id="saturationVal">105%</span></label><input id="saturation" type="range" min="0" max="150" value="105"></div>
+        <div class="field"><label>Clarity / sharpening <span id="sharpnessVal">18%</span></label><input id="sharpness" type="range" min="0" max="100" value="18"></div>
+
+        <div class="divider"></div>
+        <div class="section-title">Export quality</div>
+        <div class="two">
+          <div class="field">
+            <label>Format</label>
+            <select id="format">
+              <option value="image/jpeg">JPG</option>
+              <option value="image/png">PNG</option>
+              <option value="image/webp">WebP</option>
+            </select>
+          </div>
